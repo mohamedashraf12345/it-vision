@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IT Vision - إدارة الشغل</title>
+<meta name="theme-color" content="#F7F5F0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="IT Vision">
+<link rel="manifest" href="app-manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F7F5F0; --card:#FFFFFF; --ink:#1C2220; --mute:#6B726F; --line:#E4E0D6;
+  --navy:#FFFFFF; --accent:#0F766E; --accent-ink:#FFFFFF;
+  --good:#1A7F4A; --good-bg:#E2F3E9; --warn:#8A5300; --warn-bg:#FCEFD6;
+  --bad:#B3261E; --bad-bg:#FBE4E2; --info:#0F766E; --info-bg:#DDF1EE; --gray-bg:#E6EBED;
+  color-scheme: light;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans Arabic',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;font-size:16px;line-height:1.6;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #F2A33A;outline-offset:2px}
+[hidden]{display:none!important}
+
+.top{padding-top:calc(16px + env(safe-area-inset-top,0px));padding-bottom:4px;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+.top-in{max-width:640px;margin:0 auto}
+.top-bar{display:none}
+.top h1{margin:0;font-size:28px;font-weight:700;line-height:1.3;color:var(--ink)}
+.top .subt{margin:0;font-size:15px;color:var(--mute)}
+.gear{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));left:max(14px,env(safe-area-inset-left,0px));width:42px;height:42px;border-radius:50%;border:0;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.gear svg{width:22px;height:22px;stroke:var(--ink);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.grow{flex:1;min-width:0}
+
+main{max-width:640px;margin:0 auto;padding-top:18px;padding-bottom:calc(120px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.bar-in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);align-items:end}
+.bar button{background:none;border:0;padding:9px 2px 8px;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;color:var(--mute)}
+.bar button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.bar button[aria-current="page"]{color:var(--accent);font-weight:600}
+.bar .fab{background:var(--ink);color:#fff;width:56px;height:56px;min-height:0;padding:0;border-radius:50%;margin:0 auto 14px}
+.bar .fab svg{width:28px;height:28px;stroke:#fff;stroke-width:2.2}
+
+.stack{display:flex;flex-direction:column;gap:10px}
+.sec{margin:26px 2px 10px;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sec:first-child{margin-top:4px}
+.sec a,.sec button.link{font-size:14px;font-weight:500}
+.sum{margin:12px 2px 0;color:var(--mute);font-size:15px}
+.sum .link{padding:4px 0;font-size:15px;color:var(--ink);font-weight:500}
+.sum .warnl{color:var(--warn)}
+.link{background:none;border:0;padding:6px 0;color:var(--accent);font-weight:600;text-align:start}
+.card{background:var(--card);border:0;border-radius:14px;padding:14px 16px;width:100%;text-align:start;box-shadow:0 1px 2px rgba(10,37,64,.06),0 2px 8px rgba(10,37,64,.04)}
+button.card{display:block}
+.row{display:flex;align-items:center;gap:10px}
+.row.between{justify-content:space-between}
+.name{font-weight:600}
+.sub{font-size:14px;color:var(--mute)}
+.mono{font-family:'IBM Plex Mono',monospace}
+.empty{text-align:center;color:var(--mute);padding:28px 12px;border:1.5px dashed var(--line);border-radius:14px;background:#fff}
+.empty b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
+.jc{border-inline-start:5px solid #B9C5CB}
+.jc.s-new{border-inline-start-color:var(--info)}.jc.s-scheduled{border-inline-start-color:#6C5CE7}.jc.s-progress{border-inline-start-color:#E0A100}.jc.s-done{border-inline-start-color:var(--good)}.jc.s-late{border-inline-start-color:var(--bad)}
+
+.hero{background:var(--accent);color:#fff;border-radius:18px;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:6px;margin-bottom:6px;border:0;width:100%;text-align:start}
+.hero .l{display:block;font-size:14px;color:#CFEAE6}
+.hero .n{display:block;font-size:30px;font-weight:700;line-height:1.25;color:#fff}
+.hero .go{font-size:14px;font-weight:600;color:#fff;white-space:nowrap}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tile{background:#fff;border:0;border-radius:14px;padding:12px 8px;text-align:center;display:flex;flex-direction:column;gap:0;box-shadow:0 1px 2px rgba(10,37,64,.06),0 2px 8px rgba(10,37,64,.04)}
+.tile .n{font-size:26px;font-weight:700;line-height:1.3}
+.tile .l{font-size:13px;color:var(--mute);line-height:1.35}
+.tile.warn .n{color:var(--warn)}
+
+.pill{display:inline-block;font-size:12.5px;font-weight:600;padding:1px 10px;border-radius:999px;white-space:nowrap}
+.p-new{background:var(--info-bg);color:var(--info)}
+.p-scheduled{background:#E7E6FA;color:#4338A8}
+.p-progress{background:var(--warn-bg);color:var(--warn)}
+.p-done{background:var(--good-bg);color:var(--good)}
+.p-cancelled{background:var(--gray-bg);color:var(--mute)}
+.p-bad{background:var(--bad-bg);color:var(--bad)}
+.p-warn{background:var(--warn-bg);color:var(--warn)}
+.p-good{background:var(--good-bg);color:var(--good)}
+.money{font-weight:700;white-space:nowrap}
+.money.due{color:var(--bad)}
+
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px}
+.chip{flex:none;min-height:40px;padding:0 16px;border-radius:999px;border:0;box-shadow:0 1px 3px rgba(10,37,64,.12);background:#fff;font-size:15px}
+.chip[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.search{width:100%;min-height:48px;padding:0 16px;border:0;box-shadow:0 1px 3px rgba(10,37,64,.12);border-radius:14px;background:#fff;margin-bottom:10px}
+
+.banner{background:var(--warn-bg);border:0;color:#5C3800;border-radius:14px;padding:14px 16px;margin-top:14px;display:flex;flex-direction:column;gap:6px}
+
+.btn{min-height:48px;padding:0 20px;border-radius:8px;border:1.5px solid var(--ink);background:#fff;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:var(--ink)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.wa{background:#1A7F4A;border-color:#1A7F4A;color:#fff}
+.btn.del{color:var(--bad);border-color:var(--bad)}
+.btn.sm{min-height:40px;padding:0 14px;font-size:15px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btns .btn{flex:1 1 140px}
+
+.sheet{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,37,64,.55)}
+.panel{background:#fff;width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:20px max(16px,env(safe-area-inset-left,0px)) calc(24px + env(safe-area-inset-bottom,0px))}
+.panel h2{margin:0 0 14px;font-size:20px}
+.fld{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.fld label{font-weight:600;font-size:15px}
+.fld input,.fld select,.fld textarea{min-height:48px;padding:0 12px;border:1.5px solid #B9C5CB;border-radius:8px;background:#fff;width:100%}
+.fld textarea{padding:10px 12px;min-height:84px;resize:vertical}
+.fld input[type=tel],.fld input[type=number]{direction:ltr;text-align:right}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two>.fld{min-width:0}
+
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(100px + env(safe-area-inset-bottom,0px));background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:15px;z-index:60;max-width:90vw;text-align:center}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.kv:last-child{border-bottom:0}
+.note{font-size:14px;color:var(--mute);margin:6px 0 0}
+</style>
+</head>
+<body>
+
+<header class="top">  <button class="gear" data-act="tab" data-tab="more" aria-label="الإعدادات والنسخة الاحتياطية"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><div class="top-in">
+  <div class="top-bar"><span class="logo" aria-hidden="true">IT</span><span class="brand" dir="ltr">IT Vision</span><span class="grow"></span>
+</div>
+  <h1 id="title">الرئيسية</h1><p class="subt" id="subt"></p>
+</div></header>
+<main id="view" aria-live="polite"></main>
+
+<nav class="bar" aria-label="التنقل"><div class="bar-in">
+  <button data-act="tab" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7M5 10v10h14V10M10 20v-6h4v6"/></svg>الرئيسية</button>
+  <button data-act="tab" data-tab="jobs"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M9 4v3h6V4M8 12h8M8 16h5"/></svg>الشغل</button>
+  <button class="fab" id="fab" data-act="fab" aria-label="إضافة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button data-act="tab" data-tab="clients"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 5a3.5 3.5 0 0 1 0 6.5M18 14.5c2 .7 3.5 2.7 3.5 5.5"/></svg>العملاء</button>
+  <button data-act="tab" data-tab="contracts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6"/></svg>العقود</button>
+</div></nav>
+
+<div class="sheet" id="sheet" hidden><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" hidden role="status"></div>
+<input type="file" id="file" accept="application/json,.json" hidden>
+
+<script>
+(function () {
+  'use strict';
+
+  var KEY = 'itvision.app.v1';
+  var SERVICES = ['IT وسيرفرات', 'كاميرات وأمان', 'سمارت', 'عقد صيانة', 'Help Desk', 'توريدات', 'أخرى'];
+  var CTYPES = ['محل', 'مكتب أو شركة', 'مصنع أو مخزن', 'بيت أو فيلا', 'أخرى'];
+  var STATUS = { new: 'جديد', scheduled: 'مجدول', progress: 'جاري', done: 'خلص', cancelled: 'ملغي' };
+  var FREQ = { monthly: 'شهري', quarterly: 'كل 3 شهور', semi: 'كل 6 شهور', yearly: 'سنوي' };
+  var FILTERS = [['all', 'الكل'], ['open', 'مفتوح'], ['today', 'النهاردة'], ['dues', 'عليها فلوس'], ['done', 'خلص']];
+
+  var state = { clients: [], jobs: [], contracts: [], lastBackup: '' };
+  var ui = { tab: 'home', filter: 'all', q: '', cq: '', yes: null, afterClient: null, draftJob: null };
+  var deferredInstall = null;
+
+  function $(s) { return document.querySelector(s); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function iso(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function today() { return iso(new Date()); }
+  function parse(s) { var p = String(s).split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function plusYear(s) { var d = parse(s); d.setFullYear(d.getFullYear() + 1); return iso(d); }
+  function daysTo(s) { return Math.round((parse(s) - parse(today())) / 86400000); }
+  function fmtDate(s) {
+    if (!s) return 'من غير ميعاد';
+    return parse(s).toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'short', day: 'numeric', month: 'short' });
+  }
+  function money(n) { return (Math.round(+n || 0)).toLocaleString('ar-EG-u-nu-latn') + ' ج.م'; }
+
+  /* ---------- storage ---------- */
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) {
+        var d = JSON.parse(raw);
+        state.clients = Array.isArray(d.clients) ? d.clients : [];
+        state.jobs = Array.isArray(d.jobs) ? d.jobs : [];
+        state.contracts = Array.isArray(d.contracts) ? d.contracts : [];
+        state.lastBackup = d.lastBackup || '';
+      }
+    } catch (e) { }
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); }
+    catch (e) { toast('مقدرتش أحفظ على الجهاز. نزّل نسخة احتياطية.'); }
+  }
+  function toast(msg) {
+    var t = $('#toast'); t.textContent = msg; t.hidden = false;
+    clearTimeout(toast.t); toast.t = setTimeout(function () { t.hidden = true; }, 2600);
+  }
+
+  /* ---------- helpers ---------- */
+  function cl(id) { for (var i = 0; i < state.clients.length; i++) if (state.clients[i].id === id) return state.clients[i]; return null; }
+  function clName(id) { var c = cl(id); return c ? c.name : 'عميل محذوف'; }
+  function isOpen(j) { return j.status === 'new' || j.status === 'scheduled' || j.status === 'progress'; }
+  function rem(j) { return j.status === 'cancelled' ? 0 : Math.max(0, (+j.price || 0) - (+j.paid || 0)); }
+  function totalDues() { return state.jobs.reduce(function (s, j) { return s + rem(j); }, 0); }
+  function byName(a, b) { return String(a.name).localeCompare(String(b.name), 'ar'); }
+  function waUrl(phone, text) {
+    var d = String(phone || '').replace(/\D/g, '');
+    if (!d) return '';
+    if (d.indexOf('00') === 0) d = d.slice(2);
+    else if (d.charAt(0) === '0') d = '20' + d.slice(1);
+    return 'https://wa.me/' + d + (text ? '?text=' + encodeURIComponent(text) : '');
+  }
+  function telUrl(phone) { var d = String(phone || '').replace(/[^\d+]/g, ''); return d ? 'tel:' + d : ''; }
+  function needBackup() {
+    if (!state.clients.length && !state.jobs.length && !state.contracts.length) return false;
+    if (!state.lastBackup) return true;
+    return -daysTo(state.lastBackup) > 14;
+  }
+  function opts(list, sel) {
+    return list.map(function (o) {
+      return '<option value="' + esc(o[0]) + '"' + (String(o[0]) === String(sel) ? ' selected' : '') + '>' + esc(o[1]) + '</option>';
+    }).join('');
+  }
+  function fld(label, id, inner) { return '<div class="fld"><label for="' + id + '">' + label + '</label>' + inner + '</div>'; }
+
+  /* ---------- views ---------- */
+  function statusPill(j) {
+    if (isOpen(j) && j.date && j.date < today()) return '<span class="pill p-bad">متأخر</span>';
+    return '<span class="pill p-' + esc(j.status) + '">' + esc(STATUS[j.status] || '') + '</span>';
+  }
+  function jobCard(j) {
+    var r = rem(j);
+    var late = isOpen(j) && j.date && j.date < today();
+    return '<button class="card jc s-' + (late ? 'late' : esc(j.status)) + '" data-act="editJob" data-id="' + esc(j.id) + '">' +
+      '<div class="row between"><span class="name grow">' + esc(clName(j.clientId)) + '</span>' + statusPill(j) + '</div>' +
+      '<div class="sub">' + esc(j.service) + (j.title ? ' • ' + esc(j.title) : '') + '</div>' +
+      '<div class="row between" style="margin-top:6px"><span class="sub">' + esc(fmtDate(j.date)) + (j.time ? ' • ' + esc(j.time) : '') + '</span>' +
+      (r > 0 ? '<span class="money due">باقي ' + money(r) + '</span>' : (+j.price ? '<span class="money">' + money(j.price) + '</span>' : '')) + '</div></button>';
+  }
+  function contractState(c) {
+    var d = daysTo(c.end);
+    if (d < 0) return { cls: 'p-bad', txt: 'انتهى من ' + (-d) + ' يوم', d: d };
+    if (d <= 30) return { cls: 'p-warn', txt: 'باقي ' + d + ' يوم', d: d };
+    return { cls: 'p-good', txt: 'ساري', d: d };
+  }
+  function contractCard(c) {
+    var s = contractState(c);
+    return '<button class="card" data-act="editContract" data-id="' + esc(c.id) + '">' +
+      '<div class="row between"><span class="name grow">' + esc(clName(c.clientId)) + '</span><span class="pill ' + s.cls + '">' + esc(s.txt) + '</span></div>' +
+      '<div class="sub">' + esc(FREQ[c.freq] || '') + ' • من ' + esc(fmtDate(c.start)) + ' إلى ' + esc(fmtDate(c.end)) + '</div>' +
+      (+c.value ? '<div class="money" style="margin-top:6px">' + money(c.value) + '</div>' : '') + '</button>';
+  }
+
+  function viewHome() {
+    var t = today();
+    var open = state.jobs.filter(isOpen);
+    var todayN = open.filter(function (j) { return j.date === t; }).length;
+    var expiring = state.contracts.filter(function (c) { return daysTo(c.end) <= 30; });
+    var h = '';
+    h += '<button class="hero" data-act="go" data-tab="jobs" data-filter="dues"><span><span class="l">المطلوب تحصيله</span><span class="n">' + money(totalDues()) + '</span></span><span class="go">التفاصيل ‹</span></button>';
+    h += '<p class="sum"><button class="link" data-act="go" data-tab="jobs" data-filter="open"><b>' + open.length + '</b> شغل مفتوح</button> · <button class="link" data-act="go" data-tab="jobs" data-filter="today"><b>' + todayN + '</b> النهاردة</button>' +
+      (expiring.length ? ' · <button class="link warnl" data-act="go" data-tab="contracts"><b>' + expiring.length + '</b> عقد قرب يخلص</button>' : '') + '</p>';
+    if (!state.clients.length && !state.jobs.length) {
+      h += '<div class="empty" style="margin-top:14px"><b>ابدأ بأول عميل</b>ضيف العملاء بتوعك، وبعدين سجّل الشغل والزيارات والعقود.' +
+        '<div class="btns" style="justify-content:center"><button class="btn pri" data-act="addClient">ضيف عميل</button>' +
+        '<button class="btn" data-act="demo">جرّب ببيانات تجريبية</button></div></div>';
+    }
+    if (needBackup()) {
+      h += '<div class="banner"><b>خد نسخة احتياطية</b><span>' +
+        (state.lastBackup ? 'آخر نسخة من ' + (-daysTo(state.lastBackup)) + ' يوم. ' : 'لسه معملتش نسخة. ') +
+        'البيانات على موبايلك بس.</span>' +
+        '<button class="btn sm" data-act="export" style="align-self:flex-start">نزّل نسخة</button></div>';
+    }
+    var up = open.filter(function (j) { return j.date; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; }).slice(0, 5);
+    h += '<div class="sec">الزيارات الجاية</div>';
+    h += up.length ? '<div class="stack">' + up.map(jobCard).join('') + '</div>' : '<div class="empty">مفيش زيارات مجدولة.</div>';
+
+    if (expiring.length) {
+      h += '<div class="sec">عقود قربت تخلص</div><div class="stack">' +
+        expiring.sort(function (a, b) { return daysTo(a.end) - daysTo(b.end); }).slice(0, 5).map(contractCard).join('') + '</div>';
+    }
+    return h;
+  }
+  function tile(n, label, tab, filter, cls) {
+    return '<button class="tile ' + (cls || '') + '" data-act="go" data-tab="' + tab + '" data-filter="' + esc(filter) + '"><span class="n">' + esc(n) + '</span><span class="l">' + label + '</span></button>';
+  }
+
+  function viewJobs() {
+    return '<input class="search" id="q" type="search" placeholder="دوّر باسم العميل أو الشغل" value="' + esc(ui.q) + '" aria-label="بحث">' +
+      '<div class="chips" role="group" aria-label="تصفية">' + FILTERS.map(function (f) {
+        return '<button class="chip" data-act="filter" data-v="' + f[0] + '" aria-pressed="' + (ui.filter === f[0]) + '">' + f[1] + '</button>';
+      }).join('') + '</div><div class="stack" id="list"></div>';
+  }
+  function fillJobs() {
+    var t = today(), q = ui.q.trim().toLowerCase();
+    var list = state.jobs.filter(function (j) {
+      if (ui.filter === 'open' && !isOpen(j)) return false;
+      if (ui.filter === 'today' && !(isOpen(j) && j.date === t)) return false;
+      if (ui.filter === 'dues' && rem(j) <= 0) return false;
+      if (ui.filter === 'done' && j.status !== 'done') return false;
+      if (q && (clName(j.clientId) + ' ' + (j.title || '') + ' ' + (j.service || '')).toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+    var open = list.filter(isOpen).sort(function (a, b) { return (a.date || '9999') < (b.date || '9999') ? -1 : 1; });
+    var rest = list.filter(function (j) { return !isOpen(j); }).sort(function (a, b) { return (a.date || '') < (b.date || '') ? 1 : -1; });
+    var all = open.concat(rest);
+    $('#list').innerHTML = all.length ? all.map(jobCard).join('') :
+      '<div class="empty"><b>مفيش شغل هنا</b>' + (state.jobs.length ? 'جرّب تصفية تانية.' : 'اضغط علامة + وسجّل أول شغل.') + '</div>';
+  }
+
+  function viewClients() {
+    return '<input class="search" id="q" type="search" placeholder="دوّر باسم العميل أو رقمه" value="' + esc(ui.cq) + '" aria-label="بحث"><div class="stack" id="list"></div>';
+  }
+  function fillClients() {
+    var q = ui.cq.trim().toLowerCase();
+    var list = state.clients.filter(function (c) { return !q || (c.name + ' ' + (c.phone || '')).toLowerCase().indexOf(q) >= 0; }).sort(byName);
+    $('#list').innerHTML = list.length ? list.map(function (c) {
+      var n = state.jobs.filter(function (j) { return j.clientId === c.id; }).length;
+      var wa = waUrl(c.phone), tel = telUrl(c.phone);
+      return '<div class="card"><button class="row between" style="width:100%;background:none;border:0;padding:0;text-align:start" data-act="editClient" data-id="' + esc(c.id) + '">' +
+        '<span class="grow"><span class="name">' + esc(c.name) + '</span><br><span class="sub">' + esc(c.type || '') + (n ? ' • ' + n + ' شغل' : '') + '</span></span></button>' +
+        (c.phone ? '<div class="row" style="margin-top:10px"><span class="sub mono" dir="ltr">' + esc(c.phone) + '</span><span class="grow"></span>' +
+          '<a class="btn sm" href="' + esc(tel) + '">اتصال</a><a class="btn sm wa" href="' + esc(wa) + '" target="_blank" rel="noopener">واتساب</a></div>' : '') + '</div>';
+    }).join('') : '<div class="empty"><b>مفيش عملاء</b>' + (state.clients.length ? 'مفيش نتيجة للبحث.' : 'اضغط علامة + وضيف أول عميل.') + '</div>';
+  }
+
+  function viewContracts() {
+    var list = state.contracts.slice().sort(function (a, b) { return daysTo(a.end) - daysTo(b.end); });
+    return list.length ? '<div class="stack">' + list.map(contractCard).join('') + '</div>' :
+      '<div class="empty"><b>مفيش عقود صيانة</b>اضغط علامة + وسجّل أول عقد.</div>';
+  }
+
+  function viewMore() {
+    var standalone = window.matchMedia && matchMedia('(display-mode: standalone)').matches;
+    var h = '<div class="sec">نسخة احتياطية</div><div class="card">' +
+      '<p style="margin:0 0 4px">بياناتك متخزنة على موبايلك بس. خد نسخة بشكل منتظم، وارفعها على واتساب أو درايف.</p>' +
+      '<p class="note">آخر نسخة: ' + (state.lastBackup ? esc(fmtDate(state.lastBackup)) : 'لسه') + '</p>' +
+      '<div class="btns"><button class="btn pri" data-act="export">نزّل نسخة</button><button class="btn" data-act="import">استرجع من ملف</button></div></div>';
+    h += '<div class="sec">البيانات</div><div class="card">' +
+      '<div class="kv"><span>العملاء</span><b>' + state.clients.length + '</b></div>' +
+      '<div class="kv"><span>الشغل</span><b>' + state.jobs.length + '</b></div>' +
+      '<div class="kv"><span>العقود</span><b>' + state.contracts.length + '</b></div></div>';
+    if (!standalone) {
+      h += '<div class="sec">تثبيت التطبيق</div><div class="card">' +
+        (deferredInstall ? '<button class="btn pri" data-act="install">ثبّت على الموبايل</button>' :
+          '<p style="margin:0">أندرويد (Chrome): القايمة ⋮ ثم "تثبيت التطبيق" أو "Add to Home screen".</p><p class="note">آيفون (Safari): زرار المشاركة ثم "Add to Home Screen".</p>') + '</div>';
+    }
+    h += '<div class="sec">متقدّم</div><div class="card">' +
+      (!state.clients.length && !state.jobs.length ? '<button class="btn" data-act="demo" style="width:100%;margin-bottom:10px">حمّل بيانات تجريبية</button>' : '') +
+      '<button class="btn del" data-act="clear" style="width:100%">امسح كل البيانات</button></div>';
+    return h;
+  }
+
+  var VIEWS = { home: viewHome, jobs: viewJobs, clients: viewClients, contracts: viewContracts, more: viewMore };
+  var TITLES = { home: 'الرئيسية', jobs: 'الشغل', clients: 'العملاء', contracts: 'العقود', more: 'المزيد' };
+  function render() {
+    $('#title').textContent = ui.tab === 'home' ? 'أهلاً يا محمد' : TITLES[ui.tab];
+    $('#subt').textContent = ui.tab === 'home' ? new Date().toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' }) : '';
+    $('#view').innerHTML = VIEWS[ui.tab]();
+    if (ui.tab === 'jobs') fillJobs();
+    if (ui.tab === 'clients') fillClients();
+    var navs = document.querySelectorAll('.bar button[data-tab]');
+    for (var i = 0; i < navs.length; i++) {
+      if (navs[i].getAttribute('data-tab') === ui.tab) navs[i].setAttribute('aria-current', 'page'); else navs[i].removeAttribute('aria-current');
+    }
+    $('#fab').setAttribute('aria-label', ui.tab === 'clients' ? 'إضافة عميل' : ui.tab === 'contracts' ? 'إضافة عقد' : 'إضافة شغل');
+  }
+
+  /* ---------- sheet ---------- */
+  function openSheet(html) {
+    $('#panel').innerHTML = html; $('#sheet').hidden = false; document.body.style.overflow = 'hidden';
+    var f = $('#panel').querySelector('input:not([type=hidden]),select,textarea'); if (f && !f.value) { try { f.focus(); } catch (e) { } }
+  }
+  function closeSheet() { $('#sheet').hidden = true; $('#panel').innerHTML = ''; document.body.style.overflow = ''; ui.yes = null; ui.afterClient = null; }
+  function ask(msg, yesLabel, onYes) {
+    ui.yes = onYes;
+    openSheet('<h2>' + esc(msg) + '</h2><div class="btns"><button class="btn del" data-act="yes">' + esc(yesLabel) + '</button><button class="btn" data-act="close">إلغاء</button></div>');
+  }
+
+  /* ---------- forms ---------- */
+  function clientOptions(sel) {
+    return '<option value="">اختار العميل</option>' + opts(state.clients.slice().sort(byName).map(function (c) { return [c.id, c.name]; }), sel);
+  }
+  function jobForm(j) {
+    j = j || {}; var isNew = !j.id;
+    var c = cl(j.clientId);
+    openSheet('<form data-form="job" data-id="' + esc(j.id || '') + '"><h2>' + (isNew ? 'شغل جديد' : 'تعديل الشغل') + '</h2>' +
+      fld('العميل', 'f-client', '<select id="f-client" required>' + clientOptions(j.clientId) + '</select><button type="button" class="link" data-act="newClientForJob">+ عميل جديد</button>') +
+      '<div class="two">' + fld('نوع الشغل', 'f-service', '<select id="f-service">' + opts(SERVICES.map(function (s) { return [s, s]; }), j.service || SERVICES[0]) + '</select>') +
+      fld('الحالة', 'f-status', '<select id="f-status">' + opts(Object.keys(STATUS).map(function (k) { return [k, STATUS[k]]; }), j.status || 'new') + '</select>') + '</div>' +
+      fld('وصف الشغل', 'f-title', '<input id="f-title" type="text" value="' + esc(j.title || '') + '" placeholder="مثال: تركيب 4 كاميرات">') +
+      '<div class="two">' + fld('التاريخ', 'f-date', '<input id="f-date" type="date" value="' + esc(j.date || '') + '">') +
+      fld('الساعة', 'f-time', '<input id="f-time" type="time" value="' + esc(j.time || '') + '">') + '</div>' +
+      '<div class="two">' + fld('السعر (ج.م)', 'f-price', '<input id="f-price" type="number" inputmode="decimal" min="0" step="any" value="' + esc(j.price || '') + '">') +
+      fld('المدفوع (ج.م)', 'f-paid', '<input id="f-paid" type="number" inputmode="decimal" min="0" step="any" value="' + esc(j.paid || '') + '">') + '</div>' +
+      fld('ملاحظات', 'f-notes', '<textarea id="f-notes">' + esc(j.notes || '') + '</textarea>') +
+      '<div class="btns"><button class="btn pri" type="submit">حفظ</button>' +
+      (!isNew && c && c.phone ? '<button class="btn wa" type="button" data-act="waJob" data-id="' + esc(j.id) + '">واتساب للعميل</button>' : '') +
+      (!isNew ? '<button class="btn del" type="button" data-act="delJob" data-id="' + esc(j.id) + '">حذف</button>' : '') +
+      '<button class="btn" type="button" data-act="close">إلغاء</button></div></form>');
+  }
+  function readJob() {
+    return {
+      clientId: $('#f-client').value, service: $('#f-service').value, status: $('#f-status').value,
+      title: $('#f-title').value.trim(), date: $('#f-date').value, time: $('#f-time').value,
+      price: +$('#f-price').value || 0, paid: +$('#f-paid').value || 0, notes: $('#f-notes').value.trim()
+    };
+  }
+  function clientForm(c) {
+    c = c || {}; var isNew = !c.id;
+    var jobs = isNew ? [] : state.jobs.filter(function (j) { return j.clientId === c.id; }).sort(function (a, b) { return (a.date || '') < (b.date || '') ? 1 : -1; });
+    var due = jobs.reduce(function (s, j) { return s + rem(j); }, 0);
+    openSheet('<form data-form="client" data-id="' + esc(c.id || '') + '"><h2>' + (isNew ? 'عميل جديد' : 'بيانات العميل') + '</h2>' +
+      fld('الاسم', 'f-name', '<input id="f-name" type="text" required value="' + esc(c.name || '') + '">') +
+      '<div class="two">' + fld('التليفون', 'f-phone', '<input id="f-phone" type="tel" inputmode="tel" value="' + esc(c.phone || '') + '" placeholder="01xxxxxxxxx">') +
+      fld('النوع', 'f-type', '<select id="f-type">' + opts(CTYPES.map(function (s) { return [s, s]; }), c.type || CTYPES[0]) + '</select>') + '</div>' +
+      fld('العنوان', 'f-address', '<input id="f-address" type="text" value="' + esc(c.address || '') + '">') +
+      fld('ملاحظات', 'f-notes', '<textarea id="f-notes">' + esc(c.notes || '') + '</textarea>') +
+      (!isNew && c.phone ? '<div class="btns" style="margin-top:0;margin-bottom:12px"><a class="btn sm" href="' + esc(telUrl(c.phone)) + '">اتصال</a><a class="btn sm wa" target="_blank" rel="noopener" href="' + esc(waUrl(c.phone)) + '">واتساب</a></div>' : '') +
+      (!isNew ? '<div class="sec" style="margin-top:6px">شغل العميل' + (due > 0 ? ' <span class="money due">باقي ' + money(due) + '</span>' : '') + '</div>' +
+        (jobs.length ? '<div class="stack">' + jobs.slice(0, 5).map(jobCard).join('') + '</div>' : '<p class="note">لسه مفيش شغل.</p>') +
+        '<button type="button" class="btn sm" style="margin-top:10px" data-act="addJobFor" data-id="' + esc(c.id) + '">+ شغل جديد للعميل ده</button>' : '') +
+      '<div class="btns"><button class="btn pri" type="submit">حفظ</button>' +
+      (!isNew ? '<button class="btn del" type="button" data-act="delClient" data-id="' + esc(c.id) + '">حذف</button>' : '') +
+      '<button class="btn" type="button" data-act="close">إلغاء</button></div></form>');
+  }
+  function contractForm(c) {
+    c = c || {}; var isNew = !c.id;
+    openSheet('<form data-form="contract" data-id="' + esc(c.id || '') + '"><h2>' + (isNew ? 'عقد صيانة جديد' : 'تعديل العقد') + '</h2>' +
+      fld('العميل', 'f-client', '<select id="f-client" required>' + clientOptions(c.clientId) + '</select><button type="button" class="link" data-act="newClientForContract">+ عميل جديد</button>') +
+      '<div class="two">' + fld('من', 'f-start', '<input id="f-start" type="date" required value="' + esc(c.start || today()) + '">') +
+      fld('إلى', 'f-end', '<input id="f-end" type="date" required value="' + esc(c.end || plusYear(today())) + '">') + '</div>' +
+      '<div class="two">' + fld('الزيارات', 'f-freq', '<select id="f-freq">' + opts(Object.keys(FREQ).map(function (k) { return [k, FREQ[k]]; }), c.freq || 'quarterly') + '</select>') +
+      fld('قيمة العقد (ج.م)', 'f-value', '<input id="f-value" type="number" inputmode="decimal" min="0" step="any" value="' + esc(c.value || '') + '">') + '</div>' +
+      fld('ملاحظات', 'f-notes', '<textarea id="f-notes">' + esc(c.notes || '') + '</textarea>') +
+      '<div class="btns"><button class="btn pri" type="submit">حفظ</button>' +
+      (!isNew ? '<button class="btn del" type="button" data-act="delContract" data-id="' + esc(c.id) + '">حذف</button>' : '') +
+      '<button class="btn" type="button" data-act="close">إلغاء</button></div></form>');
+  }
+
+  /* ---------- actions ---------- */
+  function find(arr, id) { for (var i = 0; i < arr.length; i++) if (arr[i].id === id) return arr[i]; return null; }
+  function removeFrom(arr, id) { for (var i = 0; i < arr.length; i++) if (arr[i].id === id) { arr.splice(i, 1); return; } }
+
+  function exportData() {
+    var data = JSON.stringify({ app: 'itvision', v: 1, exported: new Date().toISOString(), clients: state.clients, jobs: state.jobs, contracts: state.contracts }, null, 1);
+    var url = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
+    var a = document.createElement('a'); a.href = url; a.download = 'it-vision-backup-' + today() + '.json';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 3000);
+    state.lastBackup = today(); save(); render(); toast('اتنزّلت النسخة الاحتياطية');
+  }
+  function importData(file) {
+    var r = new FileReader();
+    r.onload = function () {
+      try {
+        var d = JSON.parse(r.result);
+        if (!d || !Array.isArray(d.clients) || !Array.isArray(d.jobs) || !Array.isArray(d.contracts)) throw new Error('bad');
+        ask('هيتبدّل كل اللي على الجهاز بالنسخة دي (' + d.clients.length + ' عميل، ' + d.jobs.length + ' شغل). تكمّل؟', 'استرجع', function () {
+          state.clients = d.clients; state.jobs = d.jobs; state.contracts = d.contracts; state.lastBackup = today();
+          save(); closeSheet(); render(); toast('اتسترجعت البيانات');
+        });
+      } catch (e) { toast('الملف ده مش نسخة احتياطية صالحة'); }
+    };
+    r.readAsText(file);
+  }
+  function demo() {
+    var a = uid(), b = uid(), c = uid(), t = today(), d1 = new Date(), d2 = new Date(), d3 = new Date();
+    d1.setDate(d1.getDate() + 1); d2.setDate(d2.getDate() - 3); d3.setDate(d3.getDate() + 20);
+    state.clients = [
+      { id: a, name: 'عميل تجريبي - سوبر ماركت', phone: '01000000001', type: 'محل', address: '', notes: '' },
+      { id: b, name: 'عميل تجريبي - شركة', phone: '01000000002', type: 'مكتب أو شركة', address: '', notes: '' },
+      { id: c, name: 'عميل تجريبي - فيلا', phone: '01000000003', type: 'بيت أو فيلا', address: '', notes: '' }
+    ];
+    state.jobs = [
+      { id: uid(), clientId: a, service: 'كاميرات وأمان', status: 'scheduled', title: 'تركيب 6 كاميرات', date: iso(d1), time: '11:00', price: 12000, paid: 4000, notes: '' },
+      { id: uid(), clientId: b, service: 'IT وسيرفرات', status: 'progress', title: 'إعداد سيرفر ملفات وباك أب', date: t, time: '', price: 8000, paid: 8000, notes: '' },
+      { id: uid(), clientId: c, service: 'سمارت', status: 'new', title: 'إضاءة وأقفال ذكية', date: iso(d2), time: '', price: 15000, paid: 0, notes: '' },
+      { id: uid(), clientId: b, service: 'Help Desk', status: 'done', title: 'صيانة 3 أجهزة', date: iso(d2), time: '', price: 1500, paid: 1500, notes: '' }
+    ];
+    state.contracts = [{ id: uid(), clientId: b, start: t, end: iso(d3), freq: 'quarterly', value: 6000, notes: '' }];
+    save(); render(); toast('اتحمّلت بيانات تجريبية. امسحها من "المزيد" قبل ما تبدأ بجد.');
+  }
+
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-act]'); if (!el) { if (e.target.id === 'sheet') closeSheet(); return; }
+    var act = el.getAttribute('data-act'), id = el.getAttribute('data-id');
+    switch (act) {
+      case 'tab': ui.tab = el.getAttribute('data-tab'); render(); window.scrollTo(0, 0); break;
+      case 'go': ui.tab = el.getAttribute('data-tab'); ui.filter = el.getAttribute('data-filter') || 'all'; ui.q = ''; render(); window.scrollTo(0, 0); break;
+      case 'filter': ui.filter = el.getAttribute('data-v'); render(); break;
+      case 'fab':
+        if (ui.tab === 'clients') clientForm(); else if (ui.tab === 'contracts') contractForm();
+        else { if (!state.clients.length) { ui.afterClient = function (cid) { jobForm({ clientId: cid }); }; clientForm(); toast('ضيف العميل الأول'); } else jobForm(); }
+        break;
+      case 'addClient': clientForm(); break;
+      case 'editJob': jobForm(find(state.jobs, id)); break;
+      case 'editClient': clientForm(find(state.clients, id)); break;
+      case 'editContract': contractForm(find(state.contracts, id)); break;
+      case 'addJobFor': jobForm({ clientId: id }); break;
+      case 'newClientForJob':
+        ui.draftJob = readJob(); ui.draftJob.id = $('form').getAttribute('data-id') || undefined;
+        ui.afterClient = function (cid) { var d = ui.draftJob || {}; d.clientId = cid; jobForm(d); }; clientForm(); break;
+      case 'newClientForContract':
+        ui.afterClient = function (cid) { contractForm({ clientId: cid }); }; clientForm(); break;
+      case 'waJob':
+        var j = find(state.jobs, id), c = j && cl(j.clientId);
+        if (j && c) {
+          var msg = 'السلام عليكم يا ' + c.name + '\nبخصوص: ' + j.service + (j.title ? ' - ' + j.title : '') +
+            (j.date ? '\nالميعاد: ' + fmtDate(j.date) + (j.time ? ' الساعة ' + j.time : '') : '') +
+            (rem(j) > 0 ? '\nالمتبقي: ' + money(rem(j)) : '') + '\nIT Vision';
+          window.open(waUrl(c.phone, msg), '_blank');
+        }
+        break;
+      case 'delJob': ask('تمسح الشغل ده؟', 'امسح', function () { removeFrom(state.jobs, id); save(); closeSheet(); render(); toast('اتمسح'); }); break;
+      case 'delContract': ask('تمسح العقد ده؟', 'امسح', function () { removeFrom(state.contracts, id); save(); closeSheet(); render(); toast('اتمسح'); }); break;
+      case 'delClient':
+        ask('تمسح العميل وكل شغله وعقوده؟', 'امسح الكل', function () {
+          removeFrom(state.clients, id);
+          state.jobs = state.jobs.filter(function (x) { return x.clientId !== id; });
+          state.contracts = state.contracts.filter(function (x) { return x.clientId !== id; });
+          save(); closeSheet(); render(); toast('اتمسح');
+        }); break;
+      case 'yes': var f = ui.yes; if (f) f(); break;
+      case 'close': closeSheet(); break;
+      case 'export': exportData(); break;
+      case 'import': $('#file').click(); break;
+      case 'demo': demo(); break;
+      case 'clear':
+        ask('تمسح كل البيانات من الموبايل؟ ده مفيهوش رجوع.', 'امسح كل حاجة', function () {
+          state.clients = []; state.jobs = []; state.contracts = []; state.lastBackup = ''; save(); closeSheet(); render(); toast('اتمسحت البيانات');
+        }); break;
+      case 'install':
+        if (deferredInstall) { deferredInstall.prompt(); deferredInstall = null; render(); } break;
+    }
+  });
+
+  document.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = e.target, kind = f.getAttribute('data-form'), id = f.getAttribute('data-id');
+    if (kind === 'job') {
+      var v = readJob(), j = id ? find(state.jobs, id) : null;
+      if (j) Object.assign(j, v); else { v.id = uid(); state.jobs.push(v); }
+      save(); closeSheet(); if (ui.tab === 'home' || ui.tab === 'jobs' || ui.tab === 'clients') render(); toast('اتحفظ');
+    } else if (kind === 'client') {
+      var cv = { name: $('#f-name').value.trim(), phone: $('#f-phone').value.trim(), type: $('#f-type').value, address: $('#f-address').value.trim(), notes: $('#f-notes').value.trim() };
+      var c = id ? find(state.clients, id) : null, newId = id;
+      if (c) Object.assign(c, cv); else { cv.id = uid(); newId = cv.id; state.clients.push(cv); }
+      save();
+      var after = ui.afterClient; ui.afterClient = null;
+      if (after) { after(newId); } else { closeSheet(); }
+      render(); toast('اتحفظ');
+    } else if (kind === 'contract') {
+      var kv = { clientId: $('#f-client').value, start: $('#f-start').value, end: $('#f-end').value, freq: $('#f-freq').value, value: +$('#f-value').value || 0, notes: $('#f-notes').value.trim() };
+      if (kv.end < kv.start) { toast('تاريخ النهاية قبل البداية'); return; }
+      var k = id ? find(state.contracts, id) : null;
+      if (k) Object.assign(k, kv); else { kv.id = uid(); state.contracts.push(kv); }
+      save(); closeSheet(); render(); toast('اتحفظ');
+    }
+  });
+
+  document.addEventListener('input', function (e) {
+    if (e.target.id !== 'q') return;
+    if (ui.tab === 'jobs') { ui.q = e.target.value; fillJobs(); }
+    if (ui.tab === 'clients') { ui.cq = e.target.value; fillClients(); }
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('#sheet').hidden) closeSheet(); });
+  $('#file').addEventListener('change', function (e) { if (e.target.files[0]) importData(e.target.files[0]); e.target.value = ''; });
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferredInstall = e; if (ui.tab === 'more') render(); });
+
+  load();
+  render();
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { }
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    navigator.serviceWorker.register('app-sw.js').catch(function () { });
+  }
+})();
+</script>
+</body>
+</html>
